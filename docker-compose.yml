@@ -1,0 +1,88 @@
+version: '3.8'
+
+services:
+  postgres:
+    build:
+      context: .
+      dockerfile: Dockerfile.postgis
+    image: ecoreportes-postgis:latest
+    container_name: ecoreportes_postgis
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-ecoreportes_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-ecoreportes_secret_2026}
+      POSTGRES_DB: ${DB_DATABASE:-ecoreportes_db}
+    ports:
+      # Puerto 5435 en el host (evita cualquier conflicto con Postgres local en 5432)
+      - "${DB_PORT:-5435}:5432"
+    volumes:
+      - ecoreportes_pgdata:/var/lib/postgresql/data
+      - ./src/database/migrations/001_initial_schema.sql:/docker-entrypoint-initdb.d/001_initial_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-ecoreportes_user} -d ${DB_DATABASE:-ecoreportes_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ecoreportes_net
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ecoreportes-api:latest
+    container_name: ecoreportes_api
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+      API_PREFIX: api/v1
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: ${DB_USERNAME:-ecoreportes_user}
+      DB_PASSWORD: ${DB_PASSWORD:-ecoreportes_secret_2026}
+      DB_DATABASE: ${DB_DATABASE:-ecoreportes_db}
+      DB_SSL: "false"
+      JWT_SECRET: ${JWT_SECRET:-ecoreportes_super_secure_jwt_token_key_2026_xyz}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-ecoreportes_refresh_token_key_2026_abc}
+      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
+      MAX_PROXIMITY_METERS: ${MAX_PROXIMITY_METERS:-50}
+      UPLOAD_DIR: ./uploads
+    ports:
+      # Puerto 3005 en el host (evita conflicto con puertos 3000/3002/3030/4000/8081/8087)
+      # ACCESO DIRECTO SIN NGINX
+      - "3005:3000"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./frontend/dist:/app/frontend/dist:ro
+    networks:
+      - ecoreportes_net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: ecoreportes-frontend:latest
+    container_name: ecoreportes_frontend
+    restart: always
+    ports:
+      # Puerto 3006 en el host (SIN NGINX - Servido por Node.js runner)
+      - "3006:3006"
+    volumes:
+      - ./frontend/dist:/app/dist:ro
+    networks:
+      - ecoreportes_net
+
+volumes:
+  ecoreportes_pgdata:
+    driver: local
+  ecoreportes_uploads:
+    driver: local
+
+networks:
+  ecoreportes_net:
+    driver: bridge

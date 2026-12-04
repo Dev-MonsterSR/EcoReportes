@@ -1,0 +1,107 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --eco-ink: #10251f;
+  --eco-muted: #60726d;
+  --eco-line: #d9e6df;
+  --eco-canvas: #f4f8f5;
+  --eco-surface: #ffffff;
+  --eco-deep: #073d32;
+  --eco-brand: #078265;
+  --eco-bright: #10b981;
+  --eco-mint: #e8f7ef;
+  --eco-shadow: 0 24px 60px -34px rgba(7, 61, 50, 0.35), 0 10px 24px -18px rgba(15, 23, 42, 0.24);
+  font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  color: var(--eco-ink);
+  background: var(--eco-canvas);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-slate-50 text-slate-900 antialiased; min-width: 320px; }
+  h1, h2, h3, h4 { font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif; }
+  button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 3px solid rgba(16, 185, 129, 0.52); outline-offset: 3px; }
+}
+
+.app-shell {
+  background:
+    radial-gradient(circle at 6% 0%, rgba(16, 185, 129, 0.12), transparent 25rem),
+    radial-gradient(circle at 96% 10%, rgba(20, 184, 166, 0.08), transparent 23rem),
+    var(--eco-canvas);
+}
+.dashboard-main { max-width: 90rem; }
+.dashboard-hero {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: var(--eco-shadow);
+  background-image:
+    radial-gradient(circle at 82% 24%, rgba(110, 231, 183, 0.22), transparent 18rem),
+    linear-gradient(112deg, #063c31 0%, #08775e 57%, #0d9488 100%) !important;
+}
+.dashboard-tabs {
+  border: 1px solid rgba(203, 225, 213, 0.9) !important;
+  box-shadow: var(--eco-shadow);
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(18px);
+}
+.dashboard-tabs [role='tab'] { min-height: 76px; }
+.dashboard-panel { min-width: 0; }
+.ops-tab > div:first-child,
+.ops-tab > .grid > div,
+.ops-tab .bg-white.rounded-2xl,
+.ops-tab .bg-white.rounded-xl { box-shadow: 0 18px 42px -30px rgba(6, 78, 59, 0.36); }
+.ops-tab .bg-white.rounded-2xl,
+.ops-tab .bg-white.rounded-xl { border-color: rgba(203, 225, 213, 0.92); }
+.ops-tab .bg-white.rounded-2xl:hover,
+.ops-tab .bg-white.rounded-xl:hover { border-color: rgba(16, 185, 129, 0.36); }
+.ops-tab input, .ops-tab select, .login-panel input { border-color: #d7e4dd !important; background-color: #fbfdfc !important; }
+.ops-tab button, .landing-page button, .landing-page a, .app-shell a { transition-duration: 180ms; }
+
+.landing-page { background: #f6faf7; }
+.landing-page .landing-nav { box-shadow: 0 10px 32px -26px rgba(6, 78, 59, 0.55); }
+.landing-page .landing-hero {
+  background:
+    radial-gradient(circle at 86% 22%, rgba(16, 185, 129, 0.20), transparent 26rem),
+    radial-gradient(circle at 18% 100%, rgba(20, 184, 166, 0.08), transparent 28rem),
+    #ffffff !important;
+}
+.landing-page .hero-kicker { letter-spacing: .08em; }
+.landing-page .hero-title { font-family: 'Manrope', sans-serif; letter-spacing: -0.045em; }
+.landing-page .hero-device { box-shadow: 0 36px 80px -35px rgba(2, 44, 34, .76); }
+.landing-page .landing-section-title { letter-spacing: -0.035em; }
+.landing-page .bg-white.rounded-xl,
+.landing-page .border.border-slate-200.rounded-xl { border-color: #dce9e2; box-shadow: 0 18px 42px -34px rgba(6, 78, 59, .34); }
+.landing-page .apk-panel {
+  background:
+    radial-gradient(circle at 88% 16%, rgba(52, 211, 153, .16), transparent 18rem),
+    linear-gradient(135deg, #082f2a 0%, #0b4639 54%, #064e3b 100%) !important;
+  box-shadow: 0 32px 72px -38px rgba(2, 44, 34, .75);
+}
+.landing-page .apk-checksum { overflow-wrap: anywhere; white-space: normal; }
+
+/* Leaflet remains functionally untouched; only its outer frame is refined. */
+.leaflet-container { width: 100%; height: 100%; border-radius: 16px; z-index: 10; }
+
+@media (max-width: 767px) {
+  .dashboard-main { padding-left: 1rem; padding-right: 1rem; }
+  .dashboard-hero { border-radius: 1.25rem; }
+  .dashboard-tabs { overflow-x: auto; display: flex !important; padding: .5rem !important; }
+  .dashboard-tabs [role='tab'] { flex: 0 0 16rem; }
+  .ops-tab .grid.lg\:grid-cols-4 { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .ops-tab .grid.lg\:grid-cols-4 > * { min-width: 18rem; scroll-snap-align: start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+}
+
+@media print {
+  body * { visibility: hidden; }
+  #printable-report, #printable-report * { visibility: visible; }
+  #printable-report { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 20px; background: white; }
+  .no-print { display: none !important; }
+}
